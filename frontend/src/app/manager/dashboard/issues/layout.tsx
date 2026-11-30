@@ -19,7 +19,7 @@ export default function IssuesLayout({ children }: { children: ReactNode }) {
         className="sticky top-16 z-30 border-b border-border/70 bg-background/95 px-3 backdrop-blur-xl sm:px-6"
       >
         <div className="flex h-14 items-center">
-          <ul className="relative grid h-10 w-full grid-cols-2 rounded-lg border border-border/70 bg-muted/50 p-1 shadow-sm sm:w-[360px]">
+          <ul className="relative grid h-10 w-full grid-cols-2 rounded-lg border border-border/70 bg-muted/50 p-1 shadow-sm sm:w-90">
             <span
               aria-hidden="true"
               className={`absolute left-1 top-1 h-8 w-[calc((100%-0.5rem)/2)] rounded-md border border-border/60 bg-background shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${

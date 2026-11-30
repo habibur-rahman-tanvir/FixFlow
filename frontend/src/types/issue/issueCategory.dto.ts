@@ -1,4 +1,4 @@
-import { ISSUE_PRIORITY } from "./issue.dto.js";
+import { ISSUE_PRIORITY } from "@/types/issue/issue.dto";
 
 export const ISSUE_CATEGORY_PRIORITY = ISSUE_PRIORITY;
 export const ISSUE_CATEGORY_PRIORITY_DEFAULT = ISSUE_CATEGORY_PRIORITY[1];
