@@ -37,10 +37,16 @@ const managerSidebarItems: ManagerSidebarItem[] = [
     icon: LayoutDashboard,
   },
   {
+    title: "Organization",
+    url: "/manager/dashboard/organization",
+    icon: Building2,
+  },
+  {
     title: "Issues",
     url: "/manager/dashboard/issues",
     icon: SquareExclamationPoint,
   },
+
   {
     title: "Service Requests",
     url: "/manager/dashboard/service-requests",
@@ -55,11 +61,6 @@ const managerSidebarItems: ManagerSidebarItem[] = [
     title: "Technicians",
     url: "/manager/dashboard/technicians",
     icon: Wrench,
-  },
-  {
-    title: "Organization",
-    url: "/manager/dashboard/organization",
-    icon: Building2,
   },
   {
     title: "Reports & Analytics",
