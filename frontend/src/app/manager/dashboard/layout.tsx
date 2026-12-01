@@ -10,7 +10,7 @@ export default function ManagerDashboardLayout({
   children: ReactNode;
 }) {
   return (
-    <ProtectedRoute>
+    <ProtectedRoute role="manager">
       <SidebarProvider>
         <ManagerSidebar />
         <div className="flex min-h-svh w-full flex-1 flex-col">

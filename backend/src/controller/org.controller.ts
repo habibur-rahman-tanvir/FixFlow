@@ -59,6 +59,48 @@ export const getOrgController: RequestHandler = async (req, res) => {
   });
 };
 
+export const getManagedOrganizations: RequestHandler = async (req, res) => {
+  const skip = parseQueryInteger(req.query.skip, 0);
+  const requestedLimit = parseQueryInteger(req.query.limit, 10);
+  const limit = Math.min(Math.max(requestedLimit, 1), 50);
+
+  const rawSortBy = req.query.sortBy;
+  const rawOrder = req.query.order;
+  const sortBy: SortField =
+    typeof rawSortBy === "string" &&
+    SORT_FIELDS.includes(rawSortBy as SortField)
+      ? (rawSortBy as SortField)
+      : "createdAt";
+  const order: OrderField =
+    typeof rawOrder === "string" &&
+    ORDER_FIELDS.includes(rawOrder as OrderField)
+      ? (rawOrder as OrderField)
+      : "desc";
+  const direction: 1 | -1 = order === "asc" ? 1 : -1;
+  const sort: Record<string, 1 | -1> = {
+    [sortBy]: direction,
+    _id: direction,
+  };
+
+  const filter = { manager: req.user!._id };
+  const [organizations, total] = await Promise.all([
+    OrganizationModel.find(filter).sort(sort).skip(skip).limit(limit).lean(),
+    OrganizationModel.countDocuments(filter),
+  ]);
+
+  return res.status(200).json({
+    status: "success",
+    message: "Managed organizations fetched successfully",
+    data: organizations,
+    pagination: {
+      total,
+      skip,
+      limit,
+      hasNextPage: skip + organizations.length < total,
+    },
+  });
+};
+
 export const createOrgController: RequestHandler = async (req, res) => {
   const createdBy = req.user?._id;
 
