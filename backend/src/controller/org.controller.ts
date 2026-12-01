@@ -163,6 +163,40 @@ export const getOrgByIdOrSlug: RequestHandler = async (req, res) => {
   });
 };
 
+export const getManagedOrgByIdOrSlug: RequestHandler = async (req, res) => {
+  const rawOrgIdOrSlug = req.params.orgIdOrSlug;
+  const orgIdOrSlug = Array.isArray(rawOrgIdOrSlug)
+    ? rawOrgIdOrSlug[0]
+    : rawOrgIdOrSlug;
+
+  if (typeof orgIdOrSlug !== "string" || !orgIdOrSlug.trim()) {
+    throw new AppError("Organization identifier is required", 400);
+  }
+
+  const normalizedOrgIdOrSlug = orgIdOrSlug.trim();
+  const identifier = mongoose.Types.ObjectId.isValid(normalizedOrgIdOrSlug)
+    ? { _id: normalizedOrgIdOrSlug }
+    : { slug: normalizedOrgIdOrSlug.toLowerCase() };
+
+  const organization = await OrganizationModel.findOne({
+    ...identifier,
+    manager: req.user!._id,
+  })
+    .populate({ path: "manager", select: "name email avatar" })
+    .populate({ path: "createdBy", select: "name" })
+    .lean();
+
+  if (!organization) {
+    throw new AppError("Organization not found", 404);
+  }
+
+  return res.status(200).json({
+    status: "success",
+    message: "Managed organization fetched successfully",
+    data: organization,
+  });
+};
+
 export const assignManager: RequestHandler = async (req, res, next) => {
   try {
     const rawOrgId = req.params.orgId;

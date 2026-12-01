@@ -13,6 +13,7 @@ import {
 import { api } from "@/lib/axios/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import Link from "next/link";
 
 type Organization = {
   _id: string;
@@ -211,74 +212,77 @@ export default function Organizations() {
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {visibleOrganizations.map((organization) => (
-                <article
+                <Link
                   key={organization._id}
-                  className="group flex min-h-56 flex-col rounded-2xl border border-border/70 bg-card p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-500/30 hover:shadow-lg hover:shadow-blue-950/5"
+                  href={`/manager/dashboard/organization/${organization._id}`}
+                  prefetch={false}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    {organization.logo?.url ? (
-                      // External organization logos are supplied by the backend.
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={organization.logo.url}
-                        alt=""
-                        className="size-12 rounded-2xl border bg-background object-cover"
-                      />
-                    ) : (
-                      <div className="flex size-12 items-center justify-center rounded-2xl bg-linear-to-br from-blue-500/15 to-cyan-500/15 text-blue-700 dark:text-blue-300">
-                        <Building2 className="size-5" />
-                      </div>
-                    )}
-                    <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                      Managing
-                    </span>
-                  </div>
+                  <article className="group flex min-h-56 flex-col rounded-2xl border border-border/70 bg-card p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-500/30 hover:shadow-lg hover:shadow-blue-950/5">
+                    <div className="flex items-start justify-between gap-3">
+                      {organization.logo?.url ? (
+                        // External organization logos are supplied by the backend.
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={organization.logo.url}
+                          alt=""
+                          className="size-12 rounded-2xl border bg-background object-cover"
+                        />
+                      ) : (
+                        <div className="flex size-12 items-center justify-center rounded-2xl bg-linear-to-br from-blue-500/15 to-cyan-500/15 text-blue-700 dark:text-blue-300">
+                          <Building2 className="size-5" />
+                        </div>
+                      )}
+                      <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                        Managing
+                      </span>
+                    </div>
 
-                  <div className="mt-5 min-w-0 flex-1">
-                    <h3
-                      className="truncate text-lg font-semibold tracking-tight"
-                      title={organization.name}
-                    >
-                      {organization.name}
-                    </h3>
-                    <p
-                      className="mt-1 truncate text-sm text-muted-foreground"
-                      title={organization.slug}
-                    >
-                      @{organization.slug}
-                    </p>
-                    <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-5 text-muted-foreground">
-                      {organization.description ||
-                        "No description has been added yet."}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-4 text-xs text-muted-foreground">
-                    <span className="inline-flex items-center gap-1.5">
-                      <CalendarDays className="size-3.5" />
-                      Added {formatDate(organization.createdAt)}
-                    </span>
-                    {organization.timezone ? (
-                      <span
-                        className="inline-flex items-center gap-1.5"
-                        title="Organization timezone"
+                    <div className="mt-5 min-w-0 flex-1">
+                      <h3
+                        className="truncate text-lg font-semibold tracking-tight"
+                        title={organization.name}
                       >
-                        <MapPin className="size-3.5" />
-                        <span className="max-w-32 truncate">
-                          {organization.timezone}
-                        </span>
-                      </span>
-                    ) : (
+                        {organization.name}
+                      </h3>
+                      <p
+                        className="mt-1 truncate text-sm text-muted-foreground"
+                        title={organization.slug}
+                      >
+                        @{organization.slug}
+                      </p>
+                      <p className="mt-3 line-clamp-2 min-h-10 text-sm leading-5 text-muted-foreground">
+                        {organization.description ||
+                          "No description has been added yet."}
+                      </p>
+                    </div>
+
+                    <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t pt-4 text-xs text-muted-foreground">
                       <span className="inline-flex items-center gap-1.5">
-                        <Clock3 className="size-3.5" />
-                        Timezone not set
+                        <CalendarDays className="size-3.5" />
+                        Added {formatDate(organization.createdAt)}
                       </span>
-                    )}
-                    <span className="ml-auto font-medium text-blue-700 dark:text-blue-300">
-                      Manager access
-                    </span>
-                  </div>
-                </article>
+                      {organization.timezone ? (
+                        <span
+                          className="inline-flex items-center gap-1.5"
+                          title="Organization timezone"
+                        >
+                          <MapPin className="size-3.5" />
+                          <span className="max-w-32 truncate">
+                            {organization.timezone}
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5">
+                          <Clock3 className="size-3.5" />
+                          Timezone not set
+                        </span>
+                      )}
+                      <span className="ml-auto font-medium text-blue-700 dark:text-blue-300">
+                        Manager access
+                      </span>
+                    </div>
+                  </article>
+                </Link>
               ))}
             </div>
           )}

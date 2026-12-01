@@ -5,6 +5,7 @@ import {
   getOrgByIdOrSlug,
   getOrgController,
   getManagedOrganizations,
+  getManagedOrgByIdOrSlug,
   removeManager,
 } from "../controller/org.controller.js";
 import verifyAccess from "../middleware/verifyAccess.middleware.js";
@@ -23,6 +24,11 @@ orgRouter.post(
 orgRouter.get("/:orgId/issue/category", verifyAccess(), getIssueCategories);
 
 orgRouter.get("/managed", verifyAccess(["manager"]), getManagedOrganizations);
+orgRouter.get(
+  "/managed/:orgIdOrSlug",
+  verifyAccess(["manager"]),
+  getManagedOrgByIdOrSlug,
+);
 orgRouter.get("/:orgIdOrSlug", verifyAccess(), getOrgByIdOrSlug);
 
 orgRouter.post("/:orgId/manager", verifyAccess(["admin"]), assignManager);
