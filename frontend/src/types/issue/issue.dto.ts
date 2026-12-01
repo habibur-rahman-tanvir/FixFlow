@@ -1,5 +1,3 @@
-import type mongoose from "mongoose";
-
 export const ISSUE_STATUS = [
   "OPEN",
   "TRIAGED",
@@ -20,8 +18,8 @@ export type IssueStatus = (typeof ISSUE_STATUS)[number];
 export type IssuePriority = (typeof ISSUE_PRIORITY)[number];
 
 export type IssueCategory = {
-  _id: string | mongoose.Schema.Types.ObjectId;
-  organization: string | mongoose.Schema.Types.ObjectId;
+  _id: string;
+  organization: string;
   name: string;
   slug: string;
 
