@@ -7,6 +7,7 @@ import { OrganizationModel } from "../model/organization.model.js";
 export const createSlugForIssueCategory = async (
   orgId: mongoose.Types.ObjectId,
   name: string,
+  excludeCategoryId?: mongoose.Types.ObjectId,
 ) => {
   const baseSlug = slugify(name);
 
@@ -20,7 +21,13 @@ export const createSlugForIssueCategory = async (
   let slug = baseSlug;
   let counter = 1;
 
-  while (await IssueCategoryModel.exists({ organization: orgId, slug })) {
+  while (
+    await IssueCategoryModel.exists({
+      organization: orgId,
+      slug,
+      ...(excludeCategoryId ? { _id: { $ne: excludeCategoryId } } : {}),
+    })
+  ) {
     slug = `${baseSlug}-${counter}`;
     counter += 1;
   }

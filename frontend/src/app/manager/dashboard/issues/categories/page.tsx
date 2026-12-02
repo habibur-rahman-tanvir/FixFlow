@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AxiosError } from "axios";
-import { Plus, Search, Tags } from "lucide-react";
+import { Pencil, Plus, Search, Tags, Trash2 } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { useAuth } from "@/context/auth/AuthContext";
@@ -24,8 +24,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   ISSUE_CATEGORY_PRIORITY,
   ISSUE_CATEGORY_PRIORITY_DEFAULT,
@@ -48,6 +57,9 @@ export function IssueCategoriesPage({ orgId }: { orgId?: string } = {}) {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<IssueCategory | null>(null);
+  const [deletingCategory, setDeletingCategory] = useState<IssueCategory | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [search, setSearch] = useState("");
   const [form, setForm] = useState({
     name: "",
@@ -131,41 +143,102 @@ export function IssueCategoriesPage({ orgId }: { orgId?: string } = {}) {
 
     try {
       setIsSubmitting(true);
-      const response = await api.post(
-        `/api/organizations/${organizationId}/issue/category`,
-        {
+      const payload = {
           name: form.name.trim(),
           description: form.description.trim() || undefined,
           priority: form.priority,
           isActive: form.isActive,
-        },
-      );
+      };
+      const response = editingCategory
+        ? await api.patch(
+            `/api/organizations/${organizationId}/issue/category/${editingCategory._id}`,
+            { ...payload, description: form.description.trim() },
+          )
+        : await api.post(
+            `/api/organizations/${organizationId}/issue/category`,
+            payload,
+          );
 
-      const createdCategory = response.data?.data as IssueCategory | undefined;
-      if (createdCategory) {
+      const savedCategory = response.data?.data as IssueCategory | undefined;
+      if (savedCategory && editingCategory) {
         setCategories((current) =>
-          [...current, createdCategory].sort((a, b) =>
-            a.name.localeCompare(b.name),
-          ),
+          current
+            .map((category) =>
+              category._id === editingCategory._id ? savedCategory : category,
+            )
+            .sort((a, b) => a.name.localeCompare(b.name)),
+        );
+      } else if (savedCategory) {
+        setCategories((current) =>
+          [...current, savedCategory].sort((a, b) => a.name.localeCompare(b.name)),
         );
       } else {
         await fetchCategories();
       }
 
-      toast.success("Issue category created successfully.");
+      toast.success(editingCategory ? "Issue category updated." : "Issue category created successfully.");
       setForm({
         name: "",
         description: "",
         priority: ISSUE_CATEGORY_PRIORITY_DEFAULT,
         isActive: true,
       });
+      setEditingCategory(null);
       setIsDialogOpen(false);
     } catch (error) {
       const message =
         error instanceof AxiosError ? error.response?.data?.message : undefined;
-      toast.error(message ?? "Unable to create issue category.");
+      toast.error(
+        message ??
+          (editingCategory
+            ? "Unable to update issue category."
+            : "Unable to create issue category."),
+      );
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const openCreateDialog = () => {
+    setEditingCategory(null);
+    setForm({
+      name: "",
+      description: "",
+      priority: ISSUE_CATEGORY_PRIORITY_DEFAULT,
+      isActive: true,
+    });
+    setIsDialogOpen(true);
+  };
+
+  const openEditDialog = (category: IssueCategory) => {
+    setEditingCategory(category);
+    setForm({
+      name: category.name,
+      description: category.description ?? "",
+      priority: category.priority,
+      isActive: category.isActive,
+    });
+    setIsDialogOpen(true);
+  };
+
+  const handleDelete = async () => {
+    if (!deletingCategory || !organizationId) return;
+    try {
+      setIsDeleting(true);
+      await api.delete(
+        `/api/organizations/${organizationId}/issue/category/${deletingCategory._id}`,
+      );
+      setCategories((current) =>
+        current.filter((category) => category._id !== deletingCategory._id),
+      );
+      toast.success("Issue category deleted.");
+      setDeletingCategory(null);
+    } catch (error) {
+      const message =
+        error instanceof AxiosError ? error.response?.data?.message : undefined;
+      toast.error(message ?? "Unable to delete issue category.");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -185,14 +258,14 @@ export function IssueCategoriesPage({ orgId }: { orgId?: string } = {}) {
         </div>
 
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <DialogTrigger render={<Button />}>
+          <Button onClick={openCreateDialog}>
             <Plus />
             Add category
-          </DialogTrigger>
+          </Button>
           <DialogContent className="sm:max-w-md">
             <form onSubmit={handleSubmit}>
               <DialogHeader>
-                <DialogTitle>Add issue category</DialogTitle>
+                <DialogTitle>{editingCategory ? "Edit issue category" : "Add issue category"}</DialogTitle>
                 <DialogDescription>
                   Create a category technicians can use when working on issues.
                 </DialogDescription>
@@ -297,7 +370,13 @@ export function IssueCategoriesPage({ orgId }: { orgId?: string } = {}) {
                   type="submit"
                   disabled={isSubmitting || !organizationId}
                 >
-                  {isSubmitting ? "Adding..." : "Add category"}
+                  {isSubmitting
+                    ? editingCategory
+                      ? "Saving..."
+                      : "Adding..."
+                    : editingCategory
+                      ? "Save changes"
+                      : "Add category"}
                 </Button>
               </DialogFooter>
             </form>
@@ -377,10 +456,58 @@ export function IssueCategoriesPage({ orgId }: { orgId?: string } = {}) {
                   {category.isActive ? "Active" : "Inactive"}
                 </Badge>
               </div>
+
+              <div className="mt-4 flex justify-end gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => openEditDialog(category)}
+                  aria-label={`Edit ${category.name}`}
+                >
+                  <Pencil /> Edit
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="destructive"
+                  onClick={() => setDeletingCategory(category)}
+                  aria-label={`Delete ${category.name}`}
+                >
+                  <Trash2 /> Delete
+                </Button>
+              </div>
             </article>
           ))}
         </div>
       )}
+
+      <AlertDialog
+        open={Boolean(deletingCategory)}
+        onOpenChange={(open) => !open && !isDeleting && setDeletingCategory(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete issue category?</AlertDialogTitle>
+            <AlertDialogDescription>
+              “{deletingCategory?.name}” will be permanently deleted. Categories used by existing issues cannot be deleted; deactivate those instead.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={(event) => {
+                event.preventDefault();
+                void handleDelete();
+              }}
+              disabled={isDeleting}
+            >
+              {isDeleting ? "Deleting…" : "Delete category"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -37,6 +37,7 @@ const issueSchema = new Schema(
     },
 
     priority: {
+      type: String,
       enum: ISSUE_PRIORITY,
       default: ISSUE_PRIORITY_DEFAULT,
       required: true,

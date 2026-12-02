@@ -11,7 +11,9 @@ import {
 import verifyAccess from "../middleware/verifyAccess.middleware.js";
 import {
   createIssueCategory,
+  deleteIssueCategory,
   getIssueCategories,
+  updateIssueCategory,
 } from "../controller/issue.controller.js";
 
 const orgRouter: Router = express.Router();
@@ -22,6 +24,16 @@ orgRouter.post(
   createIssueCategory,
 );
 orgRouter.get("/:orgId/issue/category", verifyAccess(), getIssueCategories);
+orgRouter.patch(
+  "/:orgId/issue/category/:categoryId",
+  verifyAccess(["admin", "manager"]),
+  updateIssueCategory,
+);
+orgRouter.delete(
+  "/:orgId/issue/category/:categoryId",
+  verifyAccess(["admin", "manager"]),
+  deleteIssueCategory,
+);
 
 orgRouter.get("/managed", verifyAccess(["manager"]), getManagedOrganizations);
 orgRouter.get(
