@@ -3,10 +3,10 @@ import { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Fix Flow",
-    short_name: "FixFlow",
+    short_name: "Fix-Flow",
     description: "Smart Maintenance & Issue Management Platform",
     start_url: "/",
-    display: "standalone",
+    display: "fullscreen",
     background_color: "#ffffff",
     theme_color: "#000000",
     icons: [
