@@ -40,9 +40,9 @@ const priorityStyles: Record<IssueCategoryPriority, string> = {
   URGENT: "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-400",
 };
 
-export default function IssueCategoriesPage() {
+export function IssueCategoriesPage({ orgId }: { orgId?: string } = {}) {
   const { user } = useAuth();
-  const organizationId = user?.managerOf?.[0] ?? "";
+  const organizationId = orgId ?? user?.managerOf?.[0] ?? "";
 
   const [categories, setCategories] = useState<IssueCategory[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -384,3 +384,5 @@ export default function IssueCategoriesPage() {
     </div>
   );
 }
+
+export default IssueCategoriesPage;
