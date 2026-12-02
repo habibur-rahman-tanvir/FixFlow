@@ -215,7 +215,6 @@ export default function Organizations() {
                 <Link
                   key={organization._id}
                   href={`/manager/dashboard/organization/${organization._id}`}
-                  prefetch={false}
                 >
                   <article className="group flex min-h-56 flex-col rounded-2xl border border-border/70 bg-card p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-500/30 hover:shadow-lg hover:shadow-blue-950/5">
                     <div className="flex items-start justify-between gap-3">
