@@ -1,22 +1,24 @@
 import type { RequestHandler } from "express";
 import type { Role, UserStatus } from "../dto/user/user.dto.js";
-import jwt, { type JwtPayload as JsonwebtokenJwtPayload } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 
 const verifyAccess = (
-  roleArr?: Role[],
-  userStatue?: UserStatus[],
+  roleArr?: Role | Role[],
+  userStatue?: UserStatus | UserStatus[],
 ): RequestHandler => {
-  let roles: Role[] = ["visitor", "member", "admin", "manager", "technician"];
-  let statuses: UserStatus[] = ["active", "suspended", "deleted"];
+  const roles: Role[] = roleArr
+    ? Array.isArray(roleArr)
+      ? roleArr
+      : [roleArr]
+    : ["visitor", "member", "admin", "manager", "technician"];
+
+  const statuses: UserStatus[] = userStatue
+    ? Array.isArray(userStatue)
+      ? userStatue
+      : [userStatue]
+    : ["active", "suspended", "deleted"];
+
   const secret = process.env.JWT_SECRET || "JWT_SECRET";
-
-  if (Array.isArray(roleArr) && roleArr.length > 0) {
-    roles = roleArr;
-  }
-
-  if (Array.isArray(userStatue) && userStatue.length > 0) {
-    statuses = userStatue;
-  }
 
   return (req, res, next) => {
     let token;
