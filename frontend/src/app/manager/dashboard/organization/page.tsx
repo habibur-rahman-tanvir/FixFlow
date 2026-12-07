@@ -1,36 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useManager } from "@/context/manager/ManagerContext";
 import {
   Building2,
   CalendarDays,
   Clock3,
-  LoaderCircle,
   MapPin,
   Search,
   Sparkles,
 } from "lucide-react";
-import { api } from "@/lib/axios/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Link from "next/link";
-
-type Organization = {
-  _id: string;
-  name: string;
-  slug: string;
-  description?: string;
-  timezone?: string;
-  logo?: { url?: string };
-  createdAt?: string;
-};
-
-type OrganizationResponse = {
-  data?: Organization[];
-  pagination?: { total?: number; hasNextPage?: boolean };
-};
-
-const PAGE_SIZE = 50;
 
 const formatDate = (value?: string) => {
   if (!value) return "Date unavailable";
@@ -44,47 +26,14 @@ const formatDate = (value?: string) => {
 };
 
 export default function Organizations() {
-  const [organizations, setOrganizations] = useState<Organization[]>([]);
-  const [total, setTotal] = useState(0);
+  const {
+    organizations,
+    isLoadingOrganizations: isLoading,
+    hasOrganizationError: hasError,
+    refreshOrganizations,
+  } = useManager();
   const [search, setSearch] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [hasNextPage, setHasNextPage] = useState(false);
-  const [hasError, setHasError] = useState(false);
-
-  const fetchOrganizations = useCallback(async (reset = false, skip = 0) => {
-    if (reset) setIsLoading(true);
-    else setIsLoadingMore(true);
-    setHasError(false);
-
-    try {
-      const response = await api.get<OrganizationResponse>(
-        "/api/organizations/managed",
-        { params: { skip, limit: PAGE_SIZE, sortBy: "name", order: "asc" } },
-      );
-      const nextOrganizations = Array.isArray(response.data?.data)
-        ? response.data.data
-        : [];
-
-      setOrganizations((current) =>
-        reset ? nextOrganizations : [...current, ...nextOrganizations],
-      );
-      setTotal(
-        Number(response.data?.pagination?.total ?? nextOrganizations.length),
-      );
-      setHasNextPage(Boolean(response.data?.pagination?.hasNextPage));
-    } catch {
-      setHasError(true);
-    } finally {
-      setIsLoading(false);
-      setIsLoadingMore(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void fetchOrganizations(true);
-  }, [fetchOrganizations]);
+  const total = organizations.length;
 
   const visibleOrganizations = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -140,8 +89,8 @@ export default function Organizations() {
                 {isLoading
                   ? "Loading your organization list…"
                   : search
-                    ? `Showing ${visibleOrganizations.length} matches among ${organizations.length} loaded (${total} total)`
-                    : `Showing ${organizations.length} of ${total} organizations`}
+                    ? `Showing ${visibleOrganizations.length} matches among ${total} organizations`
+                    : `${total} ${total === 1 ? "organization" : "organizations"} managed by you`}
               </p>
             </div>
             <div className="relative w-full sm:max-w-xs">
@@ -183,7 +132,7 @@ export default function Organizations() {
               </p>
               <Button
                 className="mt-5"
-                onClick={() => void fetchOrganizations(true)}
+                onClick={() => void refreshOrganizations()}
               >
                 Try again
               </Button>
@@ -286,32 +235,6 @@ export default function Organizations() {
             </div>
           )}
 
-          {hasNextPage && organizations.length > 0 ? (
-            <div className="flex flex-col items-center gap-2 pt-2">
-              <Button
-                variant="outline"
-                className="min-w-40 rounded-xl"
-                disabled={isLoadingMore}
-                onClick={() =>
-                  void fetchOrganizations(false, organizations.length)
-                }
-              >
-                {isLoadingMore ? (
-                  <>
-                    <LoaderCircle className="animate-spin" />
-                    Loading…
-                  </>
-                ) : (
-                  "Load more organizations"
-                )}
-              </Button>
-              {hasError ? (
-                <p className="text-sm text-destructive">
-                  Couldn’t load more. Try again.
-                </p>
-              ) : null}
-            </div>
-          ) : null}
         </section>
       </div>
     </main>
