@@ -9,6 +9,7 @@ export default function Home() {
       <div className="bg-blue-600 p-1">
         <ModeToggle />
       </div>
+
       <div>
         <Link href={"/signup"}>
           <Button>Sign up</Button>
@@ -23,6 +24,7 @@ export default function Home() {
           <Button>Logout</Button>
         </Link>
       </div>
+
       <div>
         <Link href={"/admin/dashboard"}>
           <Button>Admin Dashboard</Button>
@@ -33,13 +35,11 @@ export default function Home() {
         <Link href={"/technician/dashboard"}>
           <Button>Technician Dashboard</Button>
         </Link>
-      </div>
-
-      <div>
-        <Link href={"/temp"}>
-          <Button>Temp</Button>
+        <Link href={"/member/dashboard"}>
+          <Button>Member Dashboard</Button>
         </Link>
       </div>
+
       <div className="p-5">
         <UserPicker />
       </div>
