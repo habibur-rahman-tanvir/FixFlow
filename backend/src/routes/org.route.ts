@@ -35,18 +35,19 @@ orgRouter.delete(
   deleteIssueCategory,
 );
 
-orgRouter.get("/managed", verifyAccess(["manager"]), getManagedOrganizations);
+orgRouter.get("/managed", verifyAccess("manager"), getManagedOrganizations);
 orgRouter.get(
   "/managed/:orgIdOrSlug",
-  verifyAccess(["manager"]),
+  verifyAccess("manager"),
   getManagedOrgByIdOrSlug,
 );
+
 orgRouter.get("/:orgIdOrSlug", verifyAccess(), getOrgByIdOrSlug);
 
-orgRouter.post("/:orgId/manager", verifyAccess(["admin"]), assignManager);
-orgRouter.delete("/:orgId/manager", verifyAccess(["admin"]), removeManager);
+orgRouter.post("/:orgId/manager", verifyAccess("admin"), assignManager);
+orgRouter.delete("/:orgId/manager", verifyAccess("admin"), removeManager);
 
 orgRouter.get("/", verifyAccess(), getOrgController);
-orgRouter.post("/", verifyAccess(["admin"]), createOrgController);
+orgRouter.post("/", verifyAccess("admin"), createOrgController);
 
 export default orgRouter;

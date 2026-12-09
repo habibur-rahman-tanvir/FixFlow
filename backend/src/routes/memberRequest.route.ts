@@ -10,17 +10,17 @@ const memberRequestRouter: Router = express.Router();
 
 memberRequestRouter.post(
   "/invitations",
-  verifyAccess(["manager"]),
+  verifyAccess("manager"),
   sendMemberInvitation,
 );
 memberRequestRouter.get(
   "/organizations/:organizationId/invitations",
-  verifyAccess(["manager"]),
+  verifyAccess("manager"),
   getPendingMemberInvitations,
 );
 memberRequestRouter.delete(
   "/:requestId",
-  verifyAccess(["manager"]),
+  verifyAccess("manager"),
   cancelMemberInvitation,
 );
 

@@ -156,7 +156,10 @@ export const updateIssueCategoryForOrg = async ({
     }
     const normalizedName = normalizeText(name);
     if (!normalizedName || normalizedName.length < 2) {
-      throw new AppError("Issue category name must be at least 2 characters long", 400);
+      throw new AppError(
+        "Issue category name must be at least 2 characters long",
+        400,
+      );
     }
     if (normalizedName !== category.name) {
       category.name = normalizedName;
@@ -178,13 +181,19 @@ export const updateIssueCategoryForOrg = async ({
       throw new AppError("Invalid issue category priority", 400);
     }
     const normalizedPriority = normalizeText(priority)?.toUpperCase();
-    if (!normalizedPriority || !ISSUE_CATEGORY_PRIORITY.includes(normalizedPriority as IssueCategoryPriority)) {
+    if (
+      !normalizedPriority ||
+      !ISSUE_CATEGORY_PRIORITY.includes(
+        normalizedPriority as IssueCategoryPriority,
+      )
+    ) {
       throw new AppError("Invalid issue category priority", 400);
     }
     category.priority = normalizedPriority as IssueCategoryPriority;
   }
   if (isActive !== undefined) {
-    if (typeof isActive !== "boolean") throw new AppError("isActive must be a boolean", 400);
+    if (typeof isActive !== "boolean")
+      throw new AppError("isActive must be a boolean", 400);
     category.isActive = isActive;
   }
 

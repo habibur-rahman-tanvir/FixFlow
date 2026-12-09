@@ -26,10 +26,6 @@ app.use("/api/organizations", orgRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/member-requests", memberRequestRouter);
 
-app.get("/", async (req, res) => {
-  res.send("Hello from FixFlow");
-});
-
 app.use(errorMiddleware);
 
 export default app;
