@@ -46,16 +46,16 @@ const managerSidebarItems: ManagerSidebarItem[] = [
     url: "/manager/dashboard/issues",
     icon: SquareExclamationPoint,
   },
+  {
+    title: "Members",
+    url: "/manager/dashboard/members",
+    icon: Users,
+  },
 
   {
     title: "Service Requests",
     url: "/manager/dashboard/service-requests",
     icon: Ticket,
-  },
-  {
-    title: "Members",
-    url: "/manager/dashboard/members",
-    icon: Users,
   },
   {
     title: "Technicians",
