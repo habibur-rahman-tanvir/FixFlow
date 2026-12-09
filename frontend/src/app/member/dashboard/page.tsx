@@ -1,6 +1,12 @@
 "use client";
 
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import {
   ArrowRight,
   Bell,
@@ -150,6 +156,21 @@ const statusDot: Record<Status, string> = {
   Submitted: "bg-violet-500",
 };
 
+const subscribeToDate = () => () => {};
+
+function getClientDate() {
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date());
+}
+
+function getServerDate() {
+  return "";
+}
+
 export default function MemberDashboardPage() {
   const { user } = useAuth();
   const [view, setView] = useState<View>("home");
@@ -159,6 +180,12 @@ export default function MemberDashboardPage() {
   const [search, setSearch] = useState("");
   const [comment, setComment] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const currentDate = useSyncExternalStore(
+    subscribeToDate,
+    getClientDate,
+    getServerDate,
+  );
+
   const selected =
     requests.find((request) => request.id === selectedId) ?? null;
   const visibleRequests = useMemo(
@@ -249,12 +276,7 @@ export default function MemberDashboardPage() {
         <div className="mb-7 flex items-center justify-between gap-4">
           <div>
             <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              {new Intl.DateTimeFormat("en-US", {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-                year: "numeric",
-              }).format(new Date())}
+              {currentDate}
             </p>
             <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
               Good morning, {firstName} <span aria-hidden="true">👋</span>
